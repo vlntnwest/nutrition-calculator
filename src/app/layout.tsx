@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -48,6 +49,13 @@ const DIRECTION_CONTRACT = `<!--
   with the finish review, the verdict, and DESIGN.md.
 -->`;
 
+/**
+ * Mesure d'audience Umami, en production seulement : `VERCEL_ENV` vaut
+ * `preview` sur les autres branches et n'existe pas en local, si bien que ni
+ * les previews ni `next dev` ne polluent les statistiques.
+ */
+const STATS_ACTIVES = process.env.VERCEL_ENV === "production";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -58,6 +66,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/** biome-ignore lint/security/noDangerouslySetInnerHtml: contrat de direction, texte statique. */}
         <div dangerouslySetInnerHTML={{ __html: DIRECTION_CONTRACT }} />
         {children}
+        {STATS_ACTIVES && (
+          <Script
+            src="https://stats.vlntn.fr/script.js"
+            data-website-id="bf2e83a9-c380-4c55-b35d-11283c7c4224"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );
